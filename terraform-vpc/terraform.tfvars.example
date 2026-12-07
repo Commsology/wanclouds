@@ -1,0 +1,96 @@
+# =============================================================================
+# Wanclouds VPC+ Migration Infrastructure - Example Variables
+# =============================================================================
+# Copy this file to terraform.tfvars and fill in your values
+
+# -----------------------------------------------------------------------------
+# Authentication (REQUIRED)
+# -----------------------------------------------------------------------------
+# IBM Cloud Platform API key
+ibmcloud_api_key = "your-ibm-cloud-api-key"
+
+# -----------------------------------------------------------------------------
+# Region / Zone
+# -----------------------------------------------------------------------------
+region = "us-south"
+zone   = "us-south-1"
+
+# -----------------------------------------------------------------------------
+# Naming
+# -----------------------------------------------------------------------------
+project_prefix      = "wc-migration"
+resource_group_name = "your-resource-group-name"
+
+# -----------------------------------------------------------------------------
+# SSH Key (REQUIRED)
+# -----------------------------------------------------------------------------
+# Paste your SSH public key content here, or use file() function
+ssh_public_key = "ssh-rsa AAAA..."
+# Or use: ssh_public_key = file("~/.ssh/id_rsa.pub")
+
+# -----------------------------------------------------------------------------
+# Network (Optional - defaults shown)
+# -----------------------------------------------------------------------------
+# vpc_address_prefix = "10.240.0.0/18"
+# subnet_cidr        = "10.240.0.0/24"
+
+# -----------------------------------------------------------------------------
+# VSI Specs (Optional - defaults shown)
+# -----------------------------------------------------------------------------
+# vsi_profile        = "cx2-4x8"    # 4 vCPU, 8GB RAM
+# linux_image_name   = "ibm-ubuntu-24-04-3-minimal-amd64-5"
+# windows_image_name = "ibm-windows-server-2022-full-standard-amd64-33"
+
+# Windows Administrator password (used in agent_env_vars.txt and for SSH/RDP access)
+# windows_admin_password = "YourSecurePassword123!"
+
+# Source server IPs for WinRM TrustedHosts on the Windows backup manager
+# These are the Windows VMs being migrated (Classic/VMware source IPs)
+# If empty, TrustedHosts defaults to "*" (accept all)
+# windows_source_server_ips = ["10.163.78.10", "10.163.78.11"]
+
+# -----------------------------------------------------------------------------
+# Storage (Optional - defaults shown)
+# -----------------------------------------------------------------------------
+# data_volume_size = 500   # GB per volume
+# data_volume_iops = 3000  # Custom IOPS
+
+# -----------------------------------------------------------------------------
+# Wanclouds Agent Configuration (REQUIRED for agent setup)
+# -----------------------------------------------------------------------------
+# Your Wanclouds User ID from VPC+ console
+wanclouds_user_id = "your-wanclouds-user-id"
+
+# Agent download URL (default should work for most cases)
+# wanclouds_agent_download_url = "https://wanclouds-vpc-plus.s3.us-east.cloud-object-storage.appdomain.cloud"
+
+# -----------------------------------------------------------------------------
+# vCenter Configuration (REQUIRED for VMware migrations)
+# -----------------------------------------------------------------------------
+# Map of vCenter IP addresses to hostnames for /etc/hosts
+# These allow the VMware Migrator to connect to vCenter via Transit Gateway
+vcenter_hosts = {
+  # "10.190.75.100" = "vcenter.example.local"
+  # "10.190.75.101" = "esxi-host1.example.local"
+}
+
+# -----------------------------------------------------------------------------
+# Transit Gateway (Optional - enabled by default)
+# -----------------------------------------------------------------------------
+# enable_transit_gateway  = true
+# classic_connection_name = "classic-connection"
+
+# Additional VPCs to connect to the Transit Gateway (map of name to VPC CRN)
+# additional_vpc_connections = {
+#   "my-workload-vpc" = "crn:v1:bluemix:public:is:us-south:a/abc123::vpc:r006-xxxx"
+# }
+
+# -----------------------------------------------------------------------------
+# Feature Flags (Optional - all enabled by default)
+# -----------------------------------------------------------------------------
+# Set to false to skip deploying specific components
+# deploy_linux_backup_manager   = true
+# deploy_windows_backup_manager = true
+# deploy_vmware_backup_manager  = true
+# deploy_vmware_migrator        = true
+# create_floating_ips           = false
