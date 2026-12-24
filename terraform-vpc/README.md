@@ -231,6 +231,6 @@ terraform destroy
 
 ## Related Documentation
 
-- [Migration Guide](../docs/migration-guide.md)
-- [VPC+ Setup Guide](../docs/vpc-plus-setup.md)
-- [Architecture Overview](../docs/architecture.md)
+- [Understand the Wanclouds VPC+ migration setup on IBM Cloud](../docs/guides/01-understand-the-wanclouds-vpc-plus-migration-setup.md)
+- [Deploy the Wanclouds migration servers with Terraform](../docs/guides/02-deploy-the-wanclouds-migration-servers-with-terraform.md)
+- [Run a Wanclouds VPC+ migration and validate the result](../docs/guides/06-run-a-wanclouds-vpc-plus-migration.md)
