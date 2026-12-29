@@ -6,7 +6,7 @@ This is not an IBM product and not a Wanclouds product. IBM does not support it,
 
 ## Status
 
-The guides are written. Guides 2 to 4 are not yet checked by a recorded run: no recorded `terraform apply` of `terraform-vpc`, and no recorded session on a deployed backup manager or migrator. Guides 5 and 6 repeat what the IBM Cloud documentation says, and cite it. Read the guides with that in mind and try the Terraform in a test account first.
+As of 28 December 2026 the guides are written. Guides 2 to 4 are not yet checked by a recorded run: no recorded `terraform apply` of `terraform-vpc`, and no recorded session on a deployed backup manager or migrator. Guides 5 and 6 repeat what the IBM Cloud documentation says, and cite it. Read the guides with that in mind and try the Terraform in a test account first.
 
 ## Requirements
 
@@ -31,7 +31,9 @@ terraform plan
 terraform apply
 ```
 
-Guide 2 explains each value and each output. The security group rules accept SSH from any address, so restrict them before you give a server a floating IP.
+Guide 2 explains each value and each output. The security group rules accept SSH, RDP and WinRM from any address, so restrict them before you give a server a floating IP.
+
+If you give VPC+ access to your account, remove it when you finish: delete the IBM Cloud API key, the Classic API key and the user that you created for it. `terraform destroy` does not do this.
 
 ## Guides
 

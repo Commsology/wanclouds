@@ -63,6 +63,8 @@ IBM documents these steps. [IBM Cloud docs: Getting started with VPC+ Cloud Migr
 
 IBM states that step 4 onward is completed with assistance from the Wanclouds team.
 
+Step 4 gives the tool access to your account. When the migration is finished, delete the IBM Cloud API key, the Classic API key and the user that you created for the tool. See [step 5 of the next guide](06-run-a-wanclouds-vpc-plus-migration.md#step-5-plan-the-cutover).
+
 ## Next steps
 
 - [Run a Wanclouds VPC+ migration and validate the result](06-run-a-wanclouds-vpc-plus-migration.md)

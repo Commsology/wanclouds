@@ -51,11 +51,11 @@ Two security groups protect the servers. The Linux, Windows and VMware backup ma
 | Inbound, all protocols | From `10.0.0.0/8` (Classic private network) | From `10.0.0.0/8` |
 | Outbound, all protocols | To `0.0.0.0/0` | To `0.0.0.0/0` |
 
-Because these rules accept SSH from `0.0.0.0/0`, any address on the internet can try to connect to a server that has a floating IP.
+Because these rules accept SSH, and for the backup managers RDP and WinRM, from `0.0.0.0/0`, any address on the internet can try to connect to a server that has a floating IP.
 
 ## How the servers start
 
-Each server receives a `user_data` script from Terraform. The script runs when the server first boots. It formats the data volume, mounts it at `/data`, and downloads the Wanclouds program. The scripts write a log to `/var/log/wanclouds-init.log`. The Linux and VMware backup managers write `/etc/agent_env_vars` with `NAME=wanclouds-backup-manager-linux` and the `USER_ID` from `terraform.tfvars`, then run the Wanclouds backup manager script. The VMware migrator installs OVFTool, then starts `vmware-migrator` and writes its output to `/var/log/vmware-migrator.log`. The Windows backup manager writes `C:\ProgramData\agent_env_vars.txt`, installs OpenSSH Server and sets WinRM trusted hosts.
+Each server receives a `user_data` script from Terraform. The script runs when the server first boots. On the Linux servers it formats the data volume, mounts it at `/data`, and downloads the Wanclouds program. The scripts write a log to `/var/log/wanclouds-init.log`. The Linux and VMware backup managers write `/etc/agent_env_vars` with `NAME=wanclouds-backup-manager-linux` and the `USER_ID` from `terraform.tfvars`, then run the Wanclouds backup manager script. The VMware backup manager runs the Wanclouds prerequisite setup script before it. The VMware migrator installs OVFTool, then starts `vmware-migrator` and writes its output to `/var/log/vmware-migrator.log`. The Windows backup manager initialises its data disk as NTFS, writes its log to `C:\wanclouds-init.log`, writes `C:\ProgramData\agent_env_vars.txt`, installs OpenSSH Server and sets WinRM trusted hosts.
 
 ## What the migration moves
 

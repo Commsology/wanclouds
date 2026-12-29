@@ -35,4 +35,4 @@ The init script installs OpenSSH Server on first boot. Windows first-boot setup 
 
 ## Where these come from
 
-- The files `templates/windows_backup_manager_init.ps1` and `security_groups.tf` in `terraform-vpc`,, printed in [Deploy the Wanclouds migration servers with Terraform](../02-deploy-the-wanclouds-migration-servers-with-terraform.md#files-used-in-this-page).
+- The files `templates/windows_backup_manager_init.ps1` and `security_groups.tf` in `terraform-vpc`, printed in [Deploy the Wanclouds migration servers with Terraform](../02-deploy-the-wanclouds-migration-servers-with-terraform.md#files-used-in-this-page).

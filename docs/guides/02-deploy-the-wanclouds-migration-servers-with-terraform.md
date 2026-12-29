@@ -73,7 +73,7 @@ Download the IBM Cloud provider that the configuration needs, version 1.71 or la
 terraform init
 ```
 
-Check that the last line says Terraform has been successfully initialized.
+Check that the output says `Terraform has been successfully initialized!`.
 
 ## Step 4: Review the plan
 
@@ -1043,11 +1043,11 @@ project_prefix      = "wc-migration"
 resource_group_name = "your-resource-group-name"
 
 # -----------------------------------------------------------------------------
-# SSH Key (REQUIRED)
+# SSH Key (optional)
 # -----------------------------------------------------------------------------
-# Paste your SSH public key content here, or use file() function
-ssh_public_key = "ssh-rsa AAAA..."
-# Or use: ssh_public_key = file("~/.ssh/id_rsa.pub")
+# Paste your SSH public key content here. Leave it empty to use ~/.ssh/id_rsa.pub.
+# A .tfvars file cannot call file().
+ssh_public_key = ""
 
 # -----------------------------------------------------------------------------
 # Network (Optional - defaults shown)
@@ -1083,7 +1083,7 @@ ssh_public_key = "ssh-rsa AAAA..."
 wanclouds_user_id = "your-wanclouds-user-id"
 
 # Agent download URL (default should work for most cases)
-# wanclouds_agent_download_url = "https://wanclouds-vpc-plus.s3.us-east.cloud-object-storage.appdomain.cloud"
+# wanclouds_agent_download_url = "https://agents.wanclouds.net/vpc-stage/backup-manager"
 
 # -----------------------------------------------------------------------------
 # vCenter Configuration (REQUIRED for VMware migrations)

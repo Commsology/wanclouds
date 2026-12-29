@@ -10,12 +10,12 @@ Terraform configuration for deploying Wanclouds VPC+ migration infrastructure in
 │  ┌─────────────────────────────────────────────────────────────────┐    │
 │  │                    Migration Subnet (10.240.0.0/24)              │    │
 │  │                                                                   │    │
-│  │  ┌──────────────┐  ┌──────────────┐  ┌──────────────────────┐   │    │
-│  │  │Linux Backup  │  │Windows Backup│  │  VMware Migrator     │   │    │
-│  │  │Manager       │  │Manager       │  │                      │   │    │
-│  │  │cx2-4x8       │  │cx2-4x8       │  │  cx2-4x8             │   │    │
-│  │  │+500GB data   │  │+500GB data   │  │  +500GB data         │   │    │
-│  │  └──────────────┘  └──────────────┘  └──────────────────────┘   │    │
+│  │  ┌─────────────┐ ┌─────────────┐ ┌─────────────┐ ┌───────────┐  │    │
+│  │  │Linux Backup │ │Windows      │ │VMware Backup│ │VMware     │  │    │
+│  │  │Manager      │ │Backup Mgr   │ │Manager      │ │Migrator   │  │    │
+│  │  │cx2-4x8      │ │cx2-4x8      │ │cx2-4x8      │ │cx2-4x8    │  │    │
+│  │  │+500GB data  │ │+500GB data  │ │+500GB data  │ │+500GB data│  │    │
+│  │  └─────────────┘ └─────────────┘ └─────────────┘ └───────────┘  │    │
 │  └─────────────────────────────────────────────────────────────────┘    │
 │                                    │                                      │
 │                         ┌──────────┴──────────┐                          │
@@ -35,9 +35,10 @@ Terraform configuration for deploying Wanclouds VPC+ migration infrastructure in
 |-----------|-------------|--------|
 | Linux Backup Manager | Migrates Linux workloads from Classic | SSH (port 22) |
 | Windows Backup Manager | Migrates Windows workloads from Classic | RDP (port 3389) |
+| VMware Backup Manager | Backup manager for VMware sources | SSH (port 22) |
 | VMware Migrator | Migrates VMs from VMware vSphere | SSH (port 22) |
 | Transit Gateway | Enables connectivity between VPC and Classic | - |
-| Data Volumes | 500GB storage per migrator for staging | - |
+| Data Volumes | 500GB storage per server for staging | - |
 
 ## Prerequisites
 
@@ -59,7 +60,7 @@ cd terraform-vpc
 cp terraform.tfvars.example terraform.tfvars
 
 # 3. Edit terraform.tfvars with your values
-# Required: ibmcloud_api_key, ssh_public_key, wanclouds_user_id
+# Set: ibmcloud_api_key, resource_group_name, wanclouds_user_id
 
 # 4. Initialize Terraform
 terraform init
@@ -77,14 +78,17 @@ terraform apply
 
 | Variable | Description |
 |----------|-------------|
-| `ibmcloud_api_key` | IBM Cloud Platform API key |
-| `ssh_public_key` | SSH public key for VSI access |
-| `wanclouds_user_id` | Wanclouds User ID from VPC+ console |
+| `resource_group_name` | Resource group for the new resources. It has no default |
+| `ibmcloud_api_key` | IBM Cloud Platform API key. Can be left unset if `IBMCLOUD_API_KEY` is exported |
+| `wanclouds_user_id` | Wanclouds User ID from the VPC+ console. The agents need it |
 
 ### Optional Variables
 
 | Variable | Default | Description |
 |----------|---------|-------------|
+| `ssh_public_key` | contents of `~/.ssh/id_rsa.pub` | SSH public key for VSI access |
+| `create_floating_ips` | false | Give each server a floating IP |
+| `windows_admin_password` | empty | If set, becomes the Windows Administrator password and is written to `agent_env_vars.txt` |
 | `region` | us-south | IBM Cloud VPC region |
 | `zone` | us-south-1 | IBM Cloud VPC zone |
 | `project_prefix` | wc-migration | Prefix for resource names |
@@ -99,6 +103,7 @@ Control which components are deployed:
 ```hcl
 deploy_linux_backup_manager   = true   # Linux Backup Manager
 deploy_windows_backup_manager = true   # Windows Backup Manager
+deploy_vmware_backup_manager  = true   # VMware Backup Manager
 deploy_vmware_migrator        = true   # VMware Migrator
 ```
 
@@ -115,68 +120,25 @@ vcenter_hosts = {
 
 ## Post-Deployment
 
-### Linux Backup Manager
+Each server runs its setup script from `templates/` when it first boots. The script downloads the Wanclouds program, writes the agent settings from `terraform.tfvars` and starts the program. There is no installation step to run by hand.
 
-1. SSH to the instance:
-   ```bash
-   ssh root@<floating-ip>
-   ```
+| Server | Agent settings | Setup log | How the program runs |
+|---|---|---|---|
+| Linux and VMware backup managers | `/etc/agent_env_vars` | `/var/log/wanclouds-init.log` | `systemd` service `agent` |
+| Windows backup manager | `C:\ProgramData\agent_env_vars.txt` | `C:\wanclouds-init.log` | `backup-manager-windows.exe` in `C:\ProgramData\Wanclouds` |
+| VMware migrator | `USER_ID` passed when the program starts | `/var/log/wanclouds-init.log` (setup), `/var/log/vmware-migrator.log` (program output) | background process `vmware-migrator`, not a `systemd` service |
 
-2. Configure the agent:
-   ```bash
-   vi /etc/agent_env_vars
-   ```
-
-3. Run the installation script:
-   ```bash
-   /opt/wanclouds/backup-manager-linux-script.sh
-   ```
-
-4. Verify the agent:
-   ```bash
-   systemctl status wanclouds-agent
-   ```
-
-### Windows Backup Manager
-
-1. RDP to the instance using the floating IP
-2. Retrieve the Administrator password from IBM Cloud console
-3. Configure `C:\ProgramData\Wanclouds\agent_env_vars.txt`
-4. Run the PowerShell installation script:
-   ```powershell
-   C:\ProgramData\Wanclouds\backup-manager-script.ps1
-   ```
-
-### VMware Migrator
-
-1. SSH to the instance:
-   ```bash
-   ssh root@<floating-ip>
-   ```
-
-2. Verify vCenter connectivity:
-   ```bash
-   ping vcenter.example.local
-   ```
-
-3. Configure the agent:
-   ```bash
-   vi /etc/agent_env_vars
-   ```
-
-4. Start the migrator:
-   ```bash
-   systemctl start vmware-migrator
-   systemctl status vmware-migrator
-   ```
+To check a server, follow [Check the Wanclouds Linux backup manager agent](../docs/guides/03-check-the-wanclouds-linux-backup-manager-agent.md) or [Check the Wanclouds VMware migrator](../docs/guides/04-check-the-wanclouds-vmware-migrator.md).
 
 ## Outputs
 
 After deployment, Terraform outputs include:
 
 - `vpc_id` - VPC resource ID
-- `linux_backup_manager_floating_ip` - SSH access IP
+- `..._private_ip` for each server
+- `linux_backup_manager_floating_ip` - SSH access IP (empty unless `create_floating_ips = true`, as for the other floating IPs)
 - `windows_backup_manager_floating_ip` - RDP access IP
+- `vmware_backup_manager_floating_ip` - SSH access IP
 - `vmware_migrator_floating_ip` - SSH access IP
 - `transit_gateway_id` - Transit Gateway ID
 - `ssh_commands` - Ready-to-use SSH commands
@@ -199,7 +161,11 @@ After deployment, Terraform outputs include:
 terraform destroy
 ```
 
+`terraform destroy` removes the servers. It does not remove the access you gave to VPC+. When you finish the migration, delete the IBM Cloud API key, the Classic API key and the user that you created for VPC+.
+
 ## Cost Estimate
+
+This estimate was written for three servers with floating IPs. The default is now four servers without floating IPs, so expect more for servers and volumes. Check current IBM Cloud pricing.
 
 | Resource | Hourly Cost |
 |----------|-------------|
