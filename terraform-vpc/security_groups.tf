@@ -12,32 +12,35 @@ resource "ibm_is_security_group" "backup_manager" {
 
 # SSH access (Linux)
 resource "ibm_is_security_group_rule" "backup_manager_ssh" {
-  group      = ibm_is_security_group.backup_manager.id
-  direction  = "inbound"
-  remote     = "0.0.0.0/0"
-  protocol   = "tcp"
-  port_min   = 22
-  port_max   = 22
+  count     = length(var.management_source_cidrs)
+  group     = ibm_is_security_group.backup_manager.id
+  direction = "inbound"
+  remote    = var.management_source_cidrs[count.index]
+  protocol  = "tcp"
+  port_min  = 22
+  port_max  = 22
 }
 
 # RDP access (Windows)
 resource "ibm_is_security_group_rule" "backup_manager_rdp" {
-  group      = ibm_is_security_group.backup_manager.id
-  direction  = "inbound"
-  remote     = "0.0.0.0/0"
-  protocol   = "tcp"
-  port_min   = 3389
-  port_max   = 3389
+  count     = length(var.management_source_cidrs)
+  group     = ibm_is_security_group.backup_manager.id
+  direction = "inbound"
+  remote    = var.management_source_cidrs[count.index]
+  protocol  = "tcp"
+  port_min  = 3389
+  port_max  = 3389
 }
 
 # WinRM access (Windows remote management)
 resource "ibm_is_security_group_rule" "backup_manager_winrm" {
-  group      = ibm_is_security_group.backup_manager.id
-  direction  = "inbound"
-  remote     = "0.0.0.0/0"
-  protocol   = "tcp"
-  port_min   = 5985
-  port_max   = 5986
+  count     = length(var.management_source_cidrs)
+  group     = ibm_is_security_group.backup_manager.id
+  direction = "inbound"
+  remote    = var.management_source_cidrs[count.index]
+  protocol  = "tcp"
+  port_min  = 5985
+  port_max  = 5986
 }
 
 # Allow all traffic from Classic infrastructure (10.0.0.0/8)
@@ -68,12 +71,13 @@ resource "ibm_is_security_group" "vmware_migrator" {
 
 # SSH access
 resource "ibm_is_security_group_rule" "vmware_migrator_ssh" {
-  group      = ibm_is_security_group.vmware_migrator.id
-  direction  = "inbound"
-  remote     = "0.0.0.0/0"
-  protocol   = "tcp"
-  port_min   = 22
-  port_max   = 22
+  count     = length(var.management_source_cidrs)
+  group     = ibm_is_security_group.vmware_migrator.id
+  direction = "inbound"
+  remote    = var.management_source_cidrs[count.index]
+  protocol  = "tcp"
+  port_min  = 22
+  port_max  = 22
 }
 
 # Allow all traffic from Classic infrastructure (for vCenter access via TGW)

@@ -1,6 +1,5 @@
 # Deploy the Wanclouds migration servers with Terraform
 
-<!-- evidence: blocked reason="no recorded terraform init, plan or apply of terraform-vpc; running it in a lab account would settle it" -->
 
 Run Terraform in `terraform-vpc` to create the VPC, public gateway, Transit Gateway and the Wanclouds backup manager and VMware migrator servers.
 
@@ -62,6 +61,8 @@ Open `terraform.tfvars` and set these values:
 - `resource_group_name` is the resource group that holds the new resources.
 - `ssh_public_key` is the text of your public key. Leave it empty to use `~/.ssh/id_rsa.pub`.
 - `wanclouds_user_id` is your Wanclouds `USER_ID`. The init scripts write it into the agent configuration.
+- `windows_source_server_ips` lists the addresses of the Windows servers that you migrate. Set it before you migrate Windows servers. The Windows backup manager adds only these addresses to WinRM TrustedHosts, and sets none when the list is empty.
+- `management_source_cidrs` lists the addresses that may reach SSH, RDP and WinRM. The default is every address.
 
 Two optional values change what you can reach. `create_floating_ips = true` gives each server a floating IP. Without it, a server has only a private address. `vcenter_hosts` maps vCenter and ESXi addresses to host names, for example `{ "10.190.75.100" = "vcenter.example.local" }`. The VMware migrator writes them into `/etc/hosts`.
 
@@ -84,6 +85,8 @@ terraform plan
 ```
 
 In the plan, check for the VPC, the subnet, the public gateway, the two security groups, the Transit Gateway with its two connections, and one server and one data volume for each feature flag that is `true`. If a server is missing, check that its `deploy_...` flag is not `false`.
+
+**If you have already deployed these servers.** The start-up script of each server is part of its user data. The IBM Cloud Terraform provider replaces a server when its user data changes. After you update these files, run `terraform plan` and look for `must be replaced` before you apply. A replaced server has a new boot disk and runs its script again. Its data volume is a separate resource and is kept.
 
 ## Step 5: Create the resources
 
@@ -257,6 +260,12 @@ variable "windows_admin_password" {
   default     = ""
 }
 
+variable "management_source_cidrs" {
+  description = "Addresses (CIDR) that may reach SSH, RDP and WinRM on the migration servers. The default is every address. Set your own, for example [\"203.0.113.10/32\"]. Traffic from 10.0.0.0/8 is allowed by separate rules."
+  type        = list(string)
+  default     = ["0.0.0.0/0"]
+}
+
 variable "windows_source_server_ips" {
   description = "IP addresses of Windows source servers for WinRM TrustedHosts on the backup manager"
   type        = list(string)
@@ -290,7 +299,7 @@ variable "wanclouds_user_id" {
 }
 
 variable "wanclouds_agent_download_url" {
-  description = "Base URL for Wanclouds agent downloads"
+  description = "Base URL for Wanclouds agent downloads (the backup-manager folder; the VMware migrator is taken from the vmware folder beside it)"
   type        = string
   default     = "https://agents.wanclouds.net/vpc-stage/backup-manager"
 }
@@ -465,9 +474,10 @@ resource "ibm_is_security_group" "backup_manager" {
 
 # SSH access (Linux)
 resource "ibm_is_security_group_rule" "backup_manager_ssh" {
+  count      = length(var.management_source_cidrs)
   group      = ibm_is_security_group.backup_manager.id
   direction  = "inbound"
-  remote     = "0.0.0.0/0"
+  remote     = var.management_source_cidrs[count.index]
   protocol   = "tcp"
   port_min   = 22
   port_max   = 22
@@ -475,9 +485,10 @@ resource "ibm_is_security_group_rule" "backup_manager_ssh" {
 
 # RDP access (Windows)
 resource "ibm_is_security_group_rule" "backup_manager_rdp" {
+  count      = length(var.management_source_cidrs)
   group      = ibm_is_security_group.backup_manager.id
   direction  = "inbound"
-  remote     = "0.0.0.0/0"
+  remote     = var.management_source_cidrs[count.index]
   protocol   = "tcp"
   port_min   = 3389
   port_max   = 3389
@@ -485,9 +496,10 @@ resource "ibm_is_security_group_rule" "backup_manager_rdp" {
 
 # WinRM access (Windows remote management)
 resource "ibm_is_security_group_rule" "backup_manager_winrm" {
+  count      = length(var.management_source_cidrs)
   group      = ibm_is_security_group.backup_manager.id
   direction  = "inbound"
-  remote     = "0.0.0.0/0"
+  remote     = var.management_source_cidrs[count.index]
   protocol   = "tcp"
   port_min   = 5985
   port_max   = 5986
@@ -521,9 +533,10 @@ resource "ibm_is_security_group" "vmware_migrator" {
 
 # SSH access
 resource "ibm_is_security_group_rule" "vmware_migrator_ssh" {
+  count      = length(var.management_source_cidrs)
   group      = ibm_is_security_group.vmware_migrator.id
   direction  = "inbound"
-  remote     = "0.0.0.0/0"
+  remote     = var.management_source_cidrs[count.index]
   protocol   = "tcp"
   port_min   = 22
   port_max   = 22
@@ -771,8 +784,10 @@ resource "ibm_is_instance" "vmware_migrator" {
   volumes = [ibm_is_volume.vmware_migrator_data[0].id]
 
   user_data = templatefile("${path.module}/templates/vmware_migrator_init.sh", {
-    wanclouds_user_id            = var.wanclouds_user_id
-    wanclouds_agent_download_url = var.wanclouds_agent_download_url
+    wanclouds_user_id = var.wanclouds_user_id
+    # The variable names the backup-manager folder; the migrator is in the
+    # vmware folder beside it.
+    wanclouds_agent_download_url = replace(var.wanclouds_agent_download_url, "/\\/backup-manager\\/?$/", "/vmware")
     vcenter_hosts                = var.vcenter_hosts
   })
 
@@ -1067,8 +1082,13 @@ ssh_public_key = ""
 
 # Source server IPs for WinRM TrustedHosts on the Windows backup manager
 # These are the Windows VMs being migrated (Classic/VMware source IPs)
-# If empty, TrustedHosts defaults to "*" (accept all)
+# If empty, TrustedHosts is not set. Set the addresses before you migrate Windows
+# servers.
 # windows_source_server_ips = ["10.163.78.10", "10.163.78.11"]
+
+# Addresses that may reach SSH, RDP and WinRM on the migration servers. The
+# default is every address.
+# management_source_cidrs = ["203.0.113.10/32"]
 
 # -----------------------------------------------------------------------------
 # Storage (Optional - defaults shown)
@@ -1290,22 +1310,10 @@ EOF
 echo "Created /etc/agent_env_vars"
 
 # -----------------------------------------------------------------------------
-# Download and Run Prerequisite Setup (per Wanclouds VMware docs)
-# This is the only script needed for VMware backup manager setup
+# Download and Run Backup Manager Script (installs the agent)
 # -----------------------------------------------------------------------------
 cd /root
 
-wget "${wanclouds_agent_download_url}/backup-manager-prerequisite-setup.sh" -O backup-manager-prerequisite-setup.sh || \
-    wget "https://agents.wanclouds.net/vpc-stage/backup-manager/backup-manager-prerequisite-setup.sh" -O backup-manager-prerequisite-setup.sh
-
-chmod +x backup-manager-prerequisite-setup.sh
-
-echo "Running VMware prerequisite setup..."
-./backup-manager-prerequisite-setup.sh || echo "WARNING: prerequisite setup exited with code $?"
-
-# -----------------------------------------------------------------------------
-# Download and Run Backup Manager Script (installs the agent)
-# -----------------------------------------------------------------------------
 wget "${wanclouds_agent_download_url}/backup-manager-linux-script.sh" -O backup-manager-linux-script.sh || \
     wget "https://agents.wanclouds.net/vpc-stage/backup-manager/backup-manager-linux-script.sh" -O backup-manager-linux-script.sh
 
@@ -1412,7 +1420,8 @@ fi
 # -----------------------------------------------------------------------------
 # Download and Run VMware Migrator Binary (per Wanclouds docs)
 # -----------------------------------------------------------------------------
-wget "https://agents.wanclouds.net/vpc-stage/vmware/vmware-migrator" -O vmware-migrator || \
+wget "${wanclouds_agent_download_url}/vmware-migrator" -O vmware-migrator || \
+    wget "https://agents.wanclouds.net/vpc-stage/vmware/vmware-migrator" -O vmware-migrator || \
     echo "WARNING: Failed to download vmware-migrator binary"
 
 chmod +x vmware-migrator
@@ -1545,12 +1554,12 @@ try {
     Enable-PSRemoting -Force -SkipNetworkProfileCheck
 %{ if length(source_server_ips) > 0 ~}
     $trustedHosts = "${join(",", source_server_ips)}"
-%{ else ~}
-    $trustedHosts = "*"
-%{ endif ~}
     Set-Item WSMan:\localhost\Client\TrustedHosts -Value $trustedHosts -Force
     Restart-Service WinRM
     Write-Log "WinRM configured with TrustedHosts: $trustedHosts"
+%{ else ~}
+    Write-Log "WARNING: windows_source_server_ips is empty, so WinRM TrustedHosts was not set. Add the source server addresses before you migrate."
+%{ endif ~}
 } catch {
     Write-Log "WARNING: Error configuring WinRM: $_"
 }

@@ -45,17 +45,17 @@ Two security groups protect the servers. The Linux, Windows and VMware backup ma
 
 | Rule | Backup manager group | VMware migrator group |
 |---|---|---|
-| Inbound TCP 22 (SSH) | From `0.0.0.0/0` | From `0.0.0.0/0` |
-| Inbound TCP 3389 (RDP) | From `0.0.0.0/0` | Not allowed |
-| Inbound TCP 5985 to 5986 (WinRM) | From `0.0.0.0/0` | Not allowed |
+| Inbound TCP 22 (SSH) | From `management_source_cidrs` | From `management_source_cidrs` |
+| Inbound TCP 3389 (RDP) | From `management_source_cidrs` | Not allowed |
+| Inbound TCP 5985 to 5986 (WinRM) | From `management_source_cidrs` | Not allowed |
 | Inbound, all protocols | From `10.0.0.0/8` (Classic private network) | From `10.0.0.0/8` |
 | Outbound, all protocols | To `0.0.0.0/0` | To `0.0.0.0/0` |
 
-Because these rules accept SSH, and for the backup managers RDP and WinRM, from `0.0.0.0/0`, any address on the internet can try to connect to a server that has a floating IP.
+`management_source_cidrs` defaults to `0.0.0.0/0`, so any address on the internet can try to connect to a server that has a floating IP. Set it to your own addresses in `terraform.tfvars`.
 
 ## How the servers start
 
-Each server receives a `user_data` script from Terraform. The script runs when the server first boots. On the Linux servers it formats the data volume, mounts it at `/data`, and downloads the Wanclouds program. The scripts write a log to `/var/log/wanclouds-init.log`. The Linux and VMware backup managers write `/etc/agent_env_vars` with `NAME=wanclouds-backup-manager-linux` and the `USER_ID` from `terraform.tfvars`, then run the Wanclouds backup manager script. The VMware backup manager runs the Wanclouds prerequisite setup script before it. The VMware migrator installs OVFTool, then starts `vmware-migrator` and writes its output to `/var/log/vmware-migrator.log`. The Windows backup manager initialises its data disk as NTFS, writes its log to `C:\wanclouds-init.log`, writes `C:\ProgramData\agent_env_vars.txt`, installs OpenSSH Server and sets WinRM trusted hosts.
+Each server receives a `user_data` script from Terraform. The script runs when the server first boots. On the Linux servers it formats the data volume, mounts it at `/data`, and downloads the Wanclouds program. The scripts write a log to `/var/log/wanclouds-init.log`. The Linux and VMware backup managers write `/etc/agent_env_vars` with `NAME=wanclouds-backup-manager-linux` and the `USER_ID` from `terraform.tfvars`, then run the Wanclouds backup manager script. The VMware migrator installs OVFTool, then starts `vmware-migrator` and writes its output to `/var/log/vmware-migrator.log`. The Windows backup manager initialises its data disk as NTFS, writes its log to `C:\wanclouds-init.log`, writes `C:\ProgramData\agent_env_vars.txt`, installs OpenSSH Server and, when `windows_source_server_ips` is set, sets WinRM trusted hosts.
 
 ## What the migration moves
 

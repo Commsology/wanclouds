@@ -1,6 +1,5 @@
 # Run a Wanclouds VPC+ migration and validate the result
 
-<!-- evidence: cited -->
 
 IBM documents how VPC+ Cloud Migration discovers Classic resources, provisions them in VPC, and what to validate before you make the VPC live.
 

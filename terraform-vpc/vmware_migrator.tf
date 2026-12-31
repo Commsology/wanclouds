@@ -22,8 +22,10 @@ resource "ibm_is_instance" "vmware_migrator" {
   volumes = [ibm_is_volume.vmware_migrator_data[0].id]
 
   user_data = templatefile("${path.module}/templates/vmware_migrator_init.sh", {
-    wanclouds_user_id            = var.wanclouds_user_id
-    wanclouds_agent_download_url = var.wanclouds_agent_download_url
+    wanclouds_user_id = var.wanclouds_user_id
+    # The variable names the backup-manager folder; the migrator is in the
+    # vmware folder beside it.
+    wanclouds_agent_download_url = replace(var.wanclouds_agent_download_url, "/\\/backup-manager\\/?$/", "/vmware")
     vcenter_hosts                = var.vcenter_hosts
   })
 

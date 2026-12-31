@@ -99,6 +99,12 @@ variable "windows_admin_password" {
   default     = ""
 }
 
+variable "management_source_cidrs" {
+  description = "Addresses (CIDR) that may reach SSH, RDP and WinRM on the migration servers. The default is every address. Set your own, for example [\"203.0.113.10/32\"]. Traffic from 10.0.0.0/8 is allowed by separate rules."
+  type        = list(string)
+  default     = ["0.0.0.0/0"]
+}
+
 variable "windows_source_server_ips" {
   description = "IP addresses of Windows source servers for WinRM TrustedHosts on the backup manager"
   type        = list(string)
@@ -132,7 +138,7 @@ variable "wanclouds_user_id" {
 }
 
 variable "wanclouds_agent_download_url" {
-  description = "Base URL for Wanclouds agent downloads"
+  description = "Base URL for Wanclouds agent downloads (the backup-manager folder; the VMware migrator is taken from the vmware folder beside it)"
   type        = string
   default     = "https://agents.wanclouds.net/vpc-stage/backup-manager"
 }

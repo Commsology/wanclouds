@@ -72,6 +72,8 @@ terraform plan
 terraform apply
 ```
 
+**If you have already deployed these servers.** The start-up script of each server is part of its user data. The IBM Cloud Terraform provider replaces a server when its user data changes. After you update these files, run `terraform plan` and look for `must be replaced` before you apply. A replaced server has a new boot disk and runs its script again. Its data volume is a separate resource and is kept.
+
 ## Configuration
 
 ### Required Variables
@@ -88,6 +90,8 @@ terraform apply
 |----------|---------|-------------|
 | `ssh_public_key` | contents of `~/.ssh/id_rsa.pub` | SSH public key for VSI access |
 | `create_floating_ips` | false | Give each server a floating IP |
+| `management_source_cidrs` | every address | Addresses that may reach SSH, RDP and WinRM |
+| `windows_source_server_ips` | empty | Windows servers that you migrate. Set it before a Windows migration, because WinRM TrustedHosts is not set when it is empty |
 | `windows_admin_password` | empty | If set, becomes the Windows Administrator password and is written to `agent_env_vars.txt` |
 | `region` | us-south | IBM Cloud VPC region |
 | `zone` | us-south-1 | IBM Cloud VPC zone |
@@ -146,12 +150,12 @@ After deployment, Terraform outputs include:
 ## Security Groups
 
 ### Backup Manager Security Group
-- Inbound: SSH (22), RDP (3389), WinRM (5985-5986)
+- Inbound: SSH (22), RDP (3389), WinRM (5985-5986), from `management_source_cidrs` (default: every address)
 - Inbound: All traffic from 10.0.0.0/8 (Classic network)
 - Outbound: All traffic
 
 ### VMware Migrator Security Group
-- Inbound: SSH (22)
+- Inbound: SSH (22), from `management_source_cidrs`
 - Inbound: All traffic from 10.0.0.0/8 (Classic network)
 - Outbound: All traffic
 

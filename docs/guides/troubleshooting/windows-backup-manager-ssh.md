@@ -6,7 +6,7 @@ SSH to the Windows backup manager is refused soon after deployment while OpenSSH
 
 [Download the diagram](../images/t06-windows-ssh.drawio.svg) to open and edit it in draw.io. Bold labels show what this page covers. Grey labels show context outside it.
 
-1. Windows backup manager: allows SSH 22 and RDP 3389 from any address
+1. Windows backup manager: allows SSH 22 and RDP 3389 from `management_source_cidrs`
 
 ## Terms used on this page
 

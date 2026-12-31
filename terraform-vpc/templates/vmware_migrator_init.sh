@@ -87,7 +87,8 @@ fi
 # -----------------------------------------------------------------------------
 # Download and Run VMware Migrator Binary (per Wanclouds docs)
 # -----------------------------------------------------------------------------
-wget "https://agents.wanclouds.net/vpc-stage/vmware/vmware-migrator" -O vmware-migrator || \
+wget "${wanclouds_agent_download_url}/vmware-migrator" -O vmware-migrator || \
+    wget "https://agents.wanclouds.net/vpc-stage/vmware/vmware-migrator" -O vmware-migrator || \
     echo "WARNING: Failed to download vmware-migrator binary"
 
 chmod +x vmware-migrator

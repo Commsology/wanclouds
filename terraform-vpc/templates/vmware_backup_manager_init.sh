@@ -76,22 +76,10 @@ EOF
 echo "Created /etc/agent_env_vars"
 
 # -----------------------------------------------------------------------------
-# Download and Run Prerequisite Setup (per Wanclouds VMware docs)
-# This is the only script needed for VMware backup manager setup
+# Download and Run Backup Manager Script (installs the agent)
 # -----------------------------------------------------------------------------
 cd /root
 
-wget "${wanclouds_agent_download_url}/backup-manager-prerequisite-setup.sh" -O backup-manager-prerequisite-setup.sh || \
-    wget "https://agents.wanclouds.net/vpc-stage/backup-manager/backup-manager-prerequisite-setup.sh" -O backup-manager-prerequisite-setup.sh
-
-chmod +x backup-manager-prerequisite-setup.sh
-
-echo "Running VMware prerequisite setup..."
-./backup-manager-prerequisite-setup.sh || echo "WARNING: prerequisite setup exited with code $?"
-
-# -----------------------------------------------------------------------------
-# Download and Run Backup Manager Script (installs the agent)
-# -----------------------------------------------------------------------------
 wget "${wanclouds_agent_download_url}/backup-manager-linux-script.sh" -O backup-manager-linux-script.sh || \
     wget "https://agents.wanclouds.net/vpc-stage/backup-manager/backup-manager-linux-script.sh" -O backup-manager-linux-script.sh
 

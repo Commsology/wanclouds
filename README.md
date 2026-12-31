@@ -31,7 +31,7 @@ terraform plan
 terraform apply
 ```
 
-Guide 2 explains each value and each output. The security group rules accept SSH, RDP and WinRM from any address, so restrict them before you give a server a floating IP.
+Guide 2 explains each value and each output. By default the security group rules accept SSH, RDP and WinRM from any address, so set `management_source_cidrs` before you give a server a floating IP.
 
 If you give VPC+ access to your account, remove it when you finish: delete the IBM Cloud API key, the Classic API key and the user that you created for it. `terraform destroy` does not do this.
 

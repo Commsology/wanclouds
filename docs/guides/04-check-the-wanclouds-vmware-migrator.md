@@ -1,6 +1,5 @@
 # Check the Wanclouds VMware migrator on IBM Cloud VPC
 
-<!-- evidence: blocked reason="the checks are read from the init script and a recorded OVFTool failure; no recorded session on a deployed migrator" -->
 
 Confirm that the VMware migrator has OVFTool, your vCenter host names and a running `vmware-migrator` program, and start the program by hand if it is not.
 

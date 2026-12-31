@@ -1,6 +1,5 @@
 # Plan a Wanclouds VPC+ migration from IBM Cloud Classic
 
-<!-- evidence: cited -->
 
 IBM documents what to prepare before VPC+ Cloud Migration moves Classic servers to VPC: limits, access, credentials, a storage bucket, a Transit Gateway.
 

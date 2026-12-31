@@ -1,6 +1,5 @@
 # Check the Wanclouds Linux backup manager agent
 
-<!-- evidence: blocked reason="the checks are read from the init script; no recorded session on a deployed backup manager" -->
 
 Confirm that the Linux backup manager mounted its data volume, wrote its agent configuration, runs the agent service and appears in the VPC+ console.
 
@@ -100,7 +99,7 @@ The output is one line that starts with `ssh-rsa`. Wanclouds' agent instructions
 
 ## The VMware backup manager and the Windows backup manager
 
-The VMware backup manager writes the same `NAME` as the Linux backup manager and runs the same Wanclouds backup manager script, after the Wanclouds prerequisite setup script. Steps 1 to 6 apply to it, except that its log contains `VMware Backup Manager initialization complete`. The Windows backup manager uses `C:\ProgramData\agent_env_vars.txt` and connects as `Administrator`. This tutorial does not cover it. After the Windows server boots, check `C:\wanclouds-init.log` for the result of each setup step.
+The VMware backup manager writes the same `NAME` as the Linux backup manager and runs the same Wanclouds backup manager script. It does not run the Wanclouds prerequisite setup script, which prepares source VMs. Steps 1 to 6 apply to it, except that its log contains `VMware Backup Manager initialization complete`. The Windows backup manager uses `C:\ProgramData\agent_env_vars.txt` and connects as `Administrator`. This tutorial does not cover it. After the Windows server boots, check `C:\wanclouds-init.log` for the result of each setup step.
 
 ## Next steps
 

@@ -116,12 +116,12 @@ try {
     Enable-PSRemoting -Force -SkipNetworkProfileCheck
 %{ if length(source_server_ips) > 0 ~}
     $trustedHosts = "${join(",", source_server_ips)}"
-%{ else ~}
-    $trustedHosts = "*"
-%{ endif ~}
     Set-Item WSMan:\localhost\Client\TrustedHosts -Value $trustedHosts -Force
     Restart-Service WinRM
     Write-Log "WinRM configured with TrustedHosts: $trustedHosts"
+%{ else ~}
+    Write-Log "WARNING: windows_source_server_ips is empty, so WinRM TrustedHosts was not set. Add the source server addresses before you migrate."
+%{ endif ~}
 } catch {
     Write-Log "WARNING: Error configuring WinRM: $_"
 }

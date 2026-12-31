@@ -46,8 +46,13 @@ ssh_public_key = ""
 
 # Source server IPs for WinRM TrustedHosts on the Windows backup manager
 # These are the Windows VMs being migrated (Classic/VMware source IPs)
-# If empty, TrustedHosts defaults to "*" (accept all)
+# If empty, TrustedHosts is not set. Set the addresses before you migrate Windows
+# servers.
 # windows_source_server_ips = ["10.163.78.10", "10.163.78.11"]
+
+# Addresses that may reach SSH, RDP and WinRM on the migration servers. The
+# default is every address.
+# management_source_cidrs = ["203.0.113.10/32"]
 
 # -----------------------------------------------------------------------------
 # Storage (Optional - defaults shown)
